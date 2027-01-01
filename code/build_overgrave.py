@@ -97,10 +97,13 @@ def build(src):
     hook(0x40bcfa,bytes.fromhex('833b007419'),'''cmp dword ptr [ebx],0; je no; mov eax,[ebp+0x8c]; cmp dword ptr [eax+0x7f8],0; jne yes
       cmp dword ptr [ebp+0x5550],10; jg no; yes: jmp 0x40bcff; no: jmp 0x40bd18''')
     # Sapper: lethal damage starts his fuse instead of killing him
-    hook(0x53178c,bytes.fromhex('8b4c2424518bc5'),'''cmp dword ptr [ebp+0x24],15; jne die; cmp byte ptr [ebp+0xba],0; je die
+    hook(0x53178c,bytes.fromhex('8b4c2424518bc5'),'''cmp dword ptr [ebp+0x24],12; je hearse; cmp dword ptr [ebp+0x24],15; jne die; cmp byte ptr [ebp+0xba],0; je die
       mov eax,[ebp+0x28]; cmp eax,16; je hold; cmp eax,15; jne die
       mov dword ptr [ebp+0x68],0
       hold: mov dword ptr [ebp+0xc8],1; jmp 0x5317a9
+      hearse: cmp byte ptr [ebp+0xbc],0; jne die; cmp byte ptr [ebp+0xb8],0; jne die; cmp byte ptr [ebp+0xec],0; jne die
+      pushad; mov byte ptr [ebp+0xbc],1; mov eax,[ebp+4]; push dword ptr [ebp+0x1c]; push 2; call 0x40ddc0
+      test eax,eax; je hx; mov ecx,[ebp+8]; add ecx,50; mov [eax+8],ecx; fild dword ptr [eax+8]; fstp dword ptr [eax+0x2c]; hx: popad
       die: mov ecx,[esp+0x24]; push ecx; mov eax,ebp; jmp 0x531793''')
     # armor: bucket 1500, newspaper 300
     w(0x522925+6,struct.pack('<i',1500),struct.pack('<i',1100)); w(0x523377+6,struct.pack('<i',300),struct.pack('<i',150))
@@ -137,13 +140,15 @@ def build(src):
       mov dword ptr [ecx+0x5c],13; mov dword ptr [ecx+0x58],6; ret
       go: sub esp,0x14; push ebx; push ebp; jmp 0x46e005''')
     # Commander: every zombie in his row walks 30% faster
-    K=data(struct.pack('<6f',1.3,1.8,0.8,1.4,1.5,1.0))
+    K=data(struct.pack('<7f',1.3,1.8,0.8,1.4,1.5,1.0,1.6))
     hook(0x52ab16,bytes.fromhex('8bcee8c3130000'),f'''push ebx; push edi
       mov eax,[esi+0x24]; mov edx,{K+20:#x}
       cmp eax,2; jne w1; cmp dword ptr [esi+0xc4],0; jne w9; mov edx,{K+4:#x}; jmp w9
       w1: cmp eax,4; jne w2; cmp dword ptr [esi+0xc4],0; je w9; mov edx,{K+8:#x}; jmp w9
       w2: test eax,eax; jne w3; cmp dword ptr [esi+0xc8],180; jge w9; mov edx,{K+12:#x}; jmp w9
-      w3: cmp eax,3; jne w9; cmp dword ptr [esi+0x28],13; jne w9; mov edx,{K+16:#x}
+      w3: cmp eax,3; jne w4; cmp dword ptr [esi+0x28],13; jne w9; mov edx,{K+16:#x}; jmp w9
+      w4: mov ecx,[esi+0x28]; cmp eax,18; jne w5; cmp ecx,20; jl w6; cmp ecx,28; jle w9; jmp w6
+      w5: cmp eax,16; jne w9; cmp ecx,0x4b; jne w9; w6: mov edx,{K+24:#x}
       w9: fld dword ptr [esp+0x10]; fmul dword ptr [edx]; fstp dword ptr [esp+0x10]
       mov edx,[esi+4]; mov edi,[edx+0x90]; mov ebx,[edx+0x94]
       next: dec ebx; js nope; cmp word ptr [edi+0x15a],0; je skip; cmp byte ptr [edi+0xec],0; jne skip
@@ -155,6 +160,17 @@ def build(src):
       fld dword ptr [esp+0x10]; fmul dword ptr [{K:#x}]; fstp dword ptr [esp+0x10]; jmp nope
       skip: add edi,0x15c; jmp next
       nope: pop edi; pop ebx; mov ecx,esi; call 0x52bee0; jmp 0x52ab1d''')
+    # Gargantuar throws the imp after losing a quarter of his health, not half
+    hook(0x5271f4,bytes.fromhex('8b83cc000000992bc2d1f8'),'mov eax,[ebx+0xcc]; lea eax,[eax+eax*2]; sar eax,2; jmp 0x5271ff')
+    # Undertaker (catapult) aims at the most expensive plant in the lane, the old rule breaks ties
+    hook(0x525935,bytes.fromhex('85db74088b48283b4b287d68'),'''test ebx,ebx; je go; imul ecx,edx,36; mov ecx,[ecx+0x69f2c0]; mov esi,[ebx+0x24]; imul esi,esi,36
+      cmp ecx,[esi+0x69f2c0]; jg go; jl no; mov ecx,[eax+0x28]; cmp ecx,[ebx+0x28]; jge no; go: jmp 0x525941; no: jmp 0x5259a9''')
+    # balloons come in pairs, the second one in a row of its own
+    hook(0x413056,bytes.fromhex('568bc7e862adffff'),'''push esi; mov eax,edi; call 0x40ddc0; cmp esi,16; jne e
+      push 16; mov eax,edi; call 0x40dc50; push eax; push 16; mov eax,edi; call 0x40ddc0; e: jmp 0x41305e''')
+    # Grave robber (bungee) also takes 50 sun when he leaves with a plant
+    hook(0x524dca,bytes.fromhex('c7863401000002000000'),'''mov dword ptr [esi+0x134],2; mov eax,[edi+4]; sub dword ptr [eax+0x5560],50; jns e
+      mov dword ptr [eax+0x5560],0; e: jmp 0x524dd4''')
     # Blood sunflower: two suns each time, loses 75 of 300 hp
     hook(0x45faf5,bytes.fromhex('83f8267528'),'''cmp eax,0x26; jne 0x45fb22
       push 2; push 4; push dword ptr [edi+0xc]; push dword ptr [edi+8]; mov ecx,[edi+4]; call 0x40cb10
@@ -169,11 +185,15 @@ def build(src):
     struct.pack_into('<I',d,so+8,0x251000)
     return bytes(d),hooks,cave[0]
 
-TEXT={'INTRO_PRESENTS':'Game by PopCap. Mod by Sunless Team','NEWSPAPER_ZOMBIE':'Editor Zombie','TALL_NUT':'Thorn-nut','TALL_NUT_TOOLTIP':'Tall wall that wounds whoever bites it','PUMPKIN':'Solar Pumpkin','PUMPKIN_TOOLTIP':'Protects a plant and pays sun while it is eaten','SCREEN_DOOR_ZOMBIE':'Mirror Zombie','JACK_IN_THE_BOX_ZOMBIE':'Sapper Zombie','DIGGER_ZOMBIE':'Thief Zombie','FLAG_ZOMBIE':'Commander Zombie',
+TEXT={'INTRO_PRESENTS':'Game by PopCap. Mod by Sunless Team','NEWSPAPER_ZOMBIE':'Editor Zombie','TALL_NUT':'Thorn-nut','TALL_NUT_TOOLTIP':'Tall wall that wounds whoever bites it','PUMPKIN':'Solar Pumpkin','PUMPKIN_TOOLTIP':'Protects a plant and pays sun while it is eaten','SCREEN_DOOR_ZOMBIE':'Mirror Zombie','JACK_IN_THE_BOX_ZOMBIE':'Sapper Zombie','BUNGEE_ZOMBIE':'Grave Robber Zombie','LADDER_ZOMBIE':'Gravedigger Zombie','CATAPULT_ZOMBIE':'Undertaker Zombie','ZOMBONI':'Ice Hearse','DIGGER_ZOMBIE':'Thief Zombie','FLAG_ZOMBIE':'Commander Zombie',
  'MARIGOLD':'Blood Sunflower','MARIGOLD_TOOLTIP':'Double sun, but withers after four harvests',
  'SPLIT_PEA':'Overheated Pea','SPLIT_PEA_TOOLTIP':'Fires faster and faster, then has to cool down',
  'GARLIC':'Debt-nut','GARLIC_TOOLTIP':'Free wall. If it gets eaten, you lose 100 sun'}
-DESC={'NEWSPAPER_ZOMBIE_DESCRIPTION':'Ruin his paper and he gets 900 health, ignores cold and eats five times faster. Crush him before that.',
+DESC={'BUNGEE_ZOMBIE_DESCRIPTION':'Steals a plant and 50 sun in one visit.','CATAPULT_ZOMBIE_DESCRIPTION':'Throws skulls at the most expensive plant in the lane.',
+ 'ZOMBONI_DESCRIPTION':'Leaves ice behind. Wreck it and the passenger gets out. Burn it or puncture it instead.',
+ 'GARGANTUAR_DESCRIPTION':'Throws his imp much sooner: a quarter of his health is enough.',
+ 'POGO_ZOMBIE_DESCRIPTION':'Take away his pogo stick and he starts to run.','BALLOON_ZOMBIE_DESCRIPTION':'Never flies alone. Runs once his balloon is gone.',
+ 'NEWSPAPER_ZOMBIE_DESCRIPTION':'Ruin his paper and he gets 900 health, ignores cold and eats five times faster. Crush him before that.',
  'CONEHEAD_ZOMBIE_DESCRIPTION':'Without the cone he breaks into a run.','BUCKETHEAD_ZOMBIE_DESCRIPTION':'A tougher bucket, a slower walk.',
  'POLE_VAULTING_ZOMBIE_DESCRIPTION':'After the jump he keeps running.','FOOTBALL_ZOMBIE_DESCRIPTION':'Tears plants apart three times faster.',
  'DANCING_ZOMBIE_DESCRIPTION':'His rhythm heals every zombie in his lane.','TALL_NUT_DESCRIPTION':'Thorn-nut wounds whoever bites it, straight through armor.',

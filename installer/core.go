@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	Version     = "0.5"
+	Version     = "0.6"
 	ModExe      = "PvZ Overgrave.exe"
 	OriginalSHA = "8e8eea73a85d7af311755708f5daf2786650cf3c032188b8315fcf99858c8342"
 )

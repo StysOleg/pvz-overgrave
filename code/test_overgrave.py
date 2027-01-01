@@ -1,7 +1,7 @@
 import struct,random,sys
 from unicorn import *; from unicorn.x86_const import *
 import build_overgrave as bo
-new=open('out/PvZ Overgrave.exe','rb').read(); old=open(__import__('os').environ['PVZ_DIR']+'/PlantsVsZombies.exe','rb').read()
+new=open('out/PvZ Overgrave.exe','rb').read(); old=open(__import__("os").environ["PVZ_DIR"]+"/PlantsVsZombies.exe",'rb').read()
 R={n:globals()['UC_X86_REG_'+n.upper()] for n in 'eax ebx ecx edx esi edi ebp esp eip'.split()}
 RET=0x10000000; H=0x20000000
 class M:
@@ -107,6 +107,39 @@ ok('own speeds: cone lost, bucket on, one arm, after jump, calm',[own(2,0,270,0)
 m=M(); m.p(Z+4,BD); m.p(Z+0xc8,100); m.p(Z+0xcc,270); m.p(Z+0x24,7); m.p(BD+0x90,Z2); m.p(BD+0x94,1); m.p(Z2+0x158,0x10001); m.p(Z2+0x24,8); m.p(Z2+0xc8,500); m.stubs={0x52bee0:(0,lambda s,a:0)}
 for i in range(80): m.p(Z+0x60,i); m.run(0x52ab16,0x52ab1d,[0,0,0x3f000000],esi=Z)
 ok('dancer heals his lane, +10 in 80 ticks',m.gi(Z+0xc8)==110)
+# pogo and balloon on foot
+ok('pogo and balloon run once on foot',[own(18,0,500,0),own(18,0,500,20),own(18,0,500,28),own(16,0,270,0x4b),own(16,0,270,0x49)]==[.8,.5,.5,.8,.5])
+# ice hearse
+def hearse(hyp=0,obj=0,full=0):
+    m=M(); m.stubs={0x40ddc0:(8,lambda s,a:0 if full else Z2)}; m.p(Z+4,BD); m.p(Z+0x24,12); m.p(Z+0x1c,2); m.p(Z+8,400); m.p(Z+0xc8,-5); m.p(Z+0xb8,hyp); m.p(Z+0xbc,obj)
+    m.run(0x531783,0x53179d,ebp=Z); n=[c[1] for c in m.calls]; m.run(0x531783,0x53179d,ebp=Z); return n,len(m.calls),m.gf(Z2+0x2c),m.u.reg_read(R['esp'])-0x30080000
+ok('hearse lets one conehead out, once',hearse()==([[2,2]],0,450.0,-4)); ok('charmed hearse is empty, full board is safe',hearse(1)[0]==[] and hearse(0,0,1)[1]==0)
+# gargantuar
+def garg(hp):
+    m=M(); m.p(Z+0xbc,1); m.p(Z+0xcc,3000); m.p(Z+0xc8,hp); e=0x527207 if hp<2250 else 0x527242; m.run(0x5271f4,e,ebx=Z); return True
+ok('gargantuar throws below 75% health',garg(2249) and garg(2250))
+# undertaker
+def cata(pl):
+    m=M(); g=[0]
+    def nxt(s,a):
+        p=s.u.reg_read(R['esi']); g[0]+=1
+        if g[0]>len(pl): return 0
+        s.p(p,PT+0x200*(g[0]-1)); return 1
+    def at(s,a):
+        col,row=a; o=s.u.reg_read(R['ebx']); [s.p(o+4*k,0) for k in range(4)]
+        for k,(t,c) in enumerate(pl):
+            if c==col: s.p(o+8,PT+0x200*k)
+    m.stubs={0x41c950:(0,nxt),0x453840:(0,lambda s,a:0),0x40d2a0:(8,at)}; m.p(Z+4,BD); m.p(Z+8,700); m.p(Z+0x1c,1)
+    for k,(t,c) in enumerate(pl): q=PT+0x200*k; m.p(q+0x24,t); m.p(q+0x28,c); m.p(q+8,40+80*c); m.p(q+0x1c,1)
+    r=m.run(0x525890,RET,[RET,Z]); return pl[(r-PT)//0x200] if r else None
+a=[cata([(1,0),(39,2),(3,4)]),cata([(3,4),(1,0),(39,2)]),cata([(1,3),(1,1),(1,5)]),cata([])]; print('   ',a); ok('undertaker picks the dearest plant, leftmost on a tie',a==[(39,2),(39,2),(1,1),None])
+# balloon pairs
+def spawn(t):
+    m=M(); m.stubs={0x40ddc0:(8,lambda s,a:Z),0x40dc50:(4,lambda s,a:3)}; m.run(0x413056,0x41305e,[1],esi=t,edi=BD); return [(hex(a),x) for a,x in m.calls],m.u.reg_read(R['esp'])-0x30080000
+ok('balloons come in pairs, others do not',spawn(16)==([('0x40ddc0',[16,1]),('0x40dc50',[16]),('0x40ddc0',[16,3])],4) and spawn(2)==([('0x40ddc0',[2,1])],4))
+# grave robber
+def rob(sun): m=M(); m.p(Z+4,BD); m.p(BD+0x5560,sun); m.run(0x524dca,0x524dd4,edi=Z,esi=PT); return m.gi(BD+0x5560),m.g(PT+0x134)
+ok('grave robber takes 50 sun with the plant',rob(200)==(150,2) and rob(20)==(0,2))
 # blood sunflower
 m=M(); m.stubs={0x40cb10:(16,None),0x4679b0:(4,None)}; m.p(PT+0x40,300); m.p(PT+4,BD); n=[]
 for i in range(4): m.run(0x45faf5,0x45fb64 if i==3 else 0x45fb22,eax=0x26,edi=PT); n.append([c[0] for c in m.calls])

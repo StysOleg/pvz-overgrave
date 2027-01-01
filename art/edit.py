@@ -260,4 +260,68 @@ for n in ref:
         elif 'leg' in t and 'foot' not in t: a=tint(a,(h>190)&(h<230)&(S>.25),'#4a2a2f',.9,mid=48)
         if t=='body': b='<g transform="translate(17 39) rotate(12)"><path d="M-6 -1C-6 -8 6 -8 6 -1C6 2 4 3 3.5 6H-3.5C-4 3 -6 2 -6 -1Z" fill="#d6ff5a" stroke="#14160f" stroke-width="1.2"/><circle cx="-2.4" cy="-.8" r="1.6" fill="#14160f"/><circle cx="2.4" cy="-.8" r="1.6" fill="#14160f"/></g>'
         over(n,a,b)
+# ==== roof zombies and the yeti, fourth batch
+def stitch(x1,y1,x2,y2,n=4,c='#1a1c14',w=1.5,l=3.4):
+    dx,dy=x2-x1,y2-y1; q=math.hypot(dx,dy); nx,ny=-dy/q*l,dx/q*l; r=f'M{x1} {y1}L{x2} {y2}'
+    for j in range(n): t=(j+.5)/n; x,y=x1+dx*t,y1+dy*t; r+=f'M{x-nx:.1f} {y-ny:.1f}L{x+nx:.1f} {y+ny:.1f}'
+    return f'<path d="{r}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
+def skull(x,y,s=1,c='#e6dcb8'): return f'<g transform="translate({x} {y}) scale({s})"><path d="M-10 -1C-10 -14 10 -14 10 -1C10 4 7 5 6 10H-6C-7 5 -10 4 -10 -1Z" fill="{c}" {K}/><circle cx="-4" cy="-1" r="2.9" fill="{INK}"/><circle cx="4.4" cy="-1" r="2.9" fill="{INK}"/><path d="M0 3v2.6M-2.6 7v3M2.6 7v3" stroke="{INK}" stroke-width="1.6"/></g>'
+balls={}
+for n in ref:
+    # ---- bungee: a grave robber in a violet coat
+    if n.startswith('Zombie_bungi_'):
+        a=arr(n); t=n[13:]; h,S,v,r,y=cols(a); brown=(h>20)&(h<48)&(S>.45)&(v>.12); H,W=h.shape; Y,X=np.mgrid[0:H,0:W]; a=skin(a); b=''
+        if 'head' not in t and t not in('jaw','tongue'): a=tint(a,r,'#4d3273',1,mid=62); a=tint(a,brown,'#3c4038' if 'body' not in t else '#565a4c',.9,mid=75)
+        if t.startswith('head'): b=stitch(W*.3,H*.2,W*.5,H*.3,3,w=1.3,l=2.6)
+        if t=='hair': a=tint(a,a[...,3]>0,'#8fd02f',.9,mid=50)
+        over(n,a,b)
+    # ---- ladder: a gravedigger with a bone ladder
+    if n.startswith('Zombie_ladder_'):
+        a=arr(n); t=n[14:]; h,S,v,r,y=cols(a); H,W=h.shape; a=skin(a); b=''
+        if t[0].isdigit(): a=tint(a,(v>.22)&(a[...,3]>0),'#dccb9a',.92,mid=165)
+        elif t!='head' and t!='jaw': a=tint(a,r,'#5f7f2b',1,mid=72); a=tint(a,(h>195)&(h<245)&(S>.2),'#46394f',.9,mid=62)
+        over(n,a,b)
+    # ---- catapult: an undertaker who throws skulls
+    if n.startswith('Zombie_catapult_'):
+        a=arr(n); t=n[16:]; h,S,v,r,y=cols(a); H,W=h.shape; Y,X=np.mgrid[0:H,0:W]; b=''
+        ball=(h>12)&(h<32)&(S>.55)&(v>.28)
+        if 'driver' in n: a=skin(a); a=tint(a,(h>200)&(h<250)&(S>.15),'#37304a',.95,mid=62); a=tint(a,(h>20)&(h<45)&(S>.25)&(v>.3)&('foot' in t),'#5a4a5f',.9,mid=130)
+        elif t=='basketball': a[...,3]=0; b=skull(W/2,H/2,min(W,H)/24.5)
+        elif 'withball' in t:
+            m=ball&(X>W*.8); ys,xs=np.where(m); cx,cy=np.median(xs),np.median(ys); a=tint(a,m,'#cfc39a',1,mid=120); b=skull(cx,cy,.95)
+        elif t in('siding','siding_damage'): a=tint(a,(h>90)&(h<150)&(S>.3),'#7a3fb0',1,mid=110)
+        elif t in('body','body_overlay1','body_overlay2'): a=tint(a,(h<40)&(S>.2)&(v>.15)&~r,'#4c5a3c',.75,mid=62)
+        elif t.startswith('manhole'): a=tint(a,v>.15,'#8f8a6c',.55,mid=95)
+        elif t in('basket','basket_overlay'): a=tint(a,(v>.5)&(S<.2),'#c9bd98',.9,mid=215)
+        if t.startswith('pole'): a=tint(a,(v>.6)&(S<.2)&(X>W*.68)&(X<W*.88),'#d8cba0',.9,mid=220); a=tint(a,(S<.25)&(v>.1)&(v<.5)&(X<W*.84),'#6d6553',.8,mid=62)
+        over(n,a,b)
+    # ---- gargantuar: a stitched giant with a glowing eye
+    if n.startswith('Zombie_gargantuar_'):
+        a=arr(n); t=n[18:]; h,S,v,r,y=cols(a); H,W=h.shape; Y,X=np.mgrid[0:H,0:W]; b=''
+        if t=='telephonepole':
+            wood=(h<45)&(S>.3)&(v>.15); a=tint(a,wood,'#5d5348',.9,mid=85); ns=np.array(Image.fromarray(np.random.RandomState(3).randint(0,255,(H//7+1,W//7+1)).astype('uint8')).resize((W,H),Image.BICUBIC))/255.; a=tint(a,wood*((ns-.5)*4).clip(0,1),'#5f8a34',.8,mid=85)
+        elif t=='duckxing': a=tint(a,y,'#a6e03a',.9,mid=190)
+        elif t=='zombie': a=skin(a)
+        else:
+            a=tint(a,skinm(a),'#6a8088',.75,mid=98); a=tint(a,(h<22)&(S>.12)&(S<.5)&(v<.5)|(h>335)&(S>.12)&(S<.5)&(v<.5),'#3a2b52',.95,mid=62) if t.startswith('body1') else a
+            a=tint(a,(h>210)&(h<255)&(S>.2),'#2f3a2e',.9,mid=48)
+            if t.startswith('head') and 'redeye' not in t:
+                cy_,cx_=np.array(np.where((S<.35)&(v>.75)&(X>W*.42)&(Y<H*.72))).mean(1); rr=np.hypot(X-cx_,Y-cy_); g=(rr<W*.235)&(S<.4)&(v>.5); a=tint(a,g,'#d6ff5a',.9,mid=225)
+            if t.startswith('head'): b=stitch(W*.3,H*.36,W*.46,H*.25,4)
+            if t.startswith('outerarm_lower') : b=stitch(W*.25,H*.42,W*.5,H*.3,4)
+            if t=='outerarm_upper': b=stitch(W*.35,H*.72,W*.68,H*.55,4)
+        over(n,a,b)
+    # ---- imp: the giant's little helper in acid and violet
+    if n.startswith('Zombie_imp_'):
+        a=arr(n); t=n[11:]; h,S,v,r,y=cols(a); a=tint(a,skinm(a),'#6a8088',.7,mid=105)
+        if t in('body1','arm1','arm1_bone'): a=tint(a,r,'#6a3aa0',1,mid=75)
+        over(n,a,stitch(13,15,21,10,3,w=1.2,l=2.2) if t=='head' else '')
+    # ---- yeti: black as night, icy tips
+    if n.startswith('Zombie_yeti_'):
+        a=arr(n); t=n[12:]; h,S,v,r,y=cols(a); H,W=h.shape; Y,X=np.mgrid[0:H,0:W]; L0=lum(a); eye=(h>30)&(h<75)&(v>.75)&(t=='head')
+        fur=((h>150)&(h<320)|(S<.1))&(v>.3)&~eye&~skinm(a); 
+        if t=='head': fur&=~((np.hypot((X-W*.38)/(W*.3),(Y-H*.6)/(H*.2))<1)&(S<.14))
+        a=tint(a,fur,'#4a3f6e',.95,mid=205); hi=((L0-222)/30).clip(0,1)*fur; a=tint(a,hi,'#9fe3f2',.8,mid=235)
+        if t=='head': a=tint(a,eye,'#ff8a5a',.75,mid=235)
+        a=tint(a,skinm(arr(n)),'#5f6f86',.7,mid=105); over(n,a)
 print(len(os.listdir('new')),[n for n in os.listdir('new') if Image.open('new/'+n).size!=ref[n[:-4]].size])
