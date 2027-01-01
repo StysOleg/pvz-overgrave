@@ -172,6 +172,9 @@ def build(src):
     # Grave robber (bungee) also takes 50 sun when he leaves with a plant
     hook(0x524dca,bytes.fromhex('c7863401000002000000'),'''mov dword ptr [esi+0x134],2; mov eax,[edi+4]; sub dword ptr [eax+0x5560],50; jns e
       mov dword ptr [eax+0x5560],0; e: jmp 0x524dd4''')
+    # sun collects itself a second after it appears, through the same routine as a click
+    hook(0x43158f,bytes.fromhex('750853e829f5ffff'),'''jne got; mov eax,[ebx+0x58]; cmp eax,4; jl fall; cmp eax,6; jg fall; cmp dword ptr [ebx+0x4c],100; jl fall
+      mov ecx,ebx; call 0x432060; jmp 0x4315a0; fall: push ebx; call 0x430ac0; jmp 0x4315a0; got: jmp 0x431599''')
     # Blood sunflower: two suns each time, loses 75 of 300 hp
     hook(0x45faf5,bytes.fromhex('83f8267528'),'''cmp eax,0x26; jne 0x45fb22
       push 2; push 4; push dword ptr [edi+0xc]; push dword ptr [edi+8]; mov ecx,[edi+4]; call 0x40cb10

@@ -140,6 +140,10 @@ ok('balloons come in pairs, others do not',spawn(16)==([('0x40ddc0',[16,1]),('0x
 # grave robber
 def rob(sun): m=M(); m.p(Z+4,BD); m.p(BD+0x5560,sun); m.run(0x524dca,0x524dd4,edi=Z,esi=PT); return m.gi(BD+0x5560),m.g(PT+0x134)
 ok('grave robber takes 50 sun with the plant',rob(200)==(150,2) and rob(20)==(0,2))
+# sun collects itself
+def sun(t,age,got=0):
+    m=M(); m.stubs={0x432060:(0,None),0x430ac0:(4,None),0x430e40:(0,None)}; m.p(PT+0x58,t); m.p(PT+0x4c,age); m.p(PT+0x50,got); m.run(0x43158b,0x4315a0,ebx=PT); return [c[0] for c in m.calls],m.u.reg_read(R['esp'])-0x30080000
+ok('all three suns collect themselves after a second',all(sun(t,100)==([0x432060],0) and sun(t,99)==([0x430ac0],0) and sun(t,100,1)==([0x430e40],0) for t in(4,5,6))); ok('coins and seed packets wait for a click',all(sun(t,500)==([0x430ac0],0) for t in(1,2,3,7,16)))
 # blood sunflower
 m=M(); m.stubs={0x40cb10:(16,None),0x4679b0:(4,None)}; m.p(PT+0x40,300); m.p(PT+4,BD); n=[]
 for i in range(4): m.run(0x45faf5,0x45fb64 if i==3 else 0x45fb22,eax=0x26,edi=PT); n.append([c[0] for c in m.calls])
