@@ -24,7 +24,7 @@ def grade(a,k,sat,gam=1.0):
 def day(n,sky=None,grassy=True):
     a=rd(n); o=a.copy(); h,S,v=hsv(a); H,W=v.shape; Y,X=np.mgrid[0:H,0:W]; hole=np.zeros((H,W))
     if n=='background3.jpg': hole=bl((lum(a)>251)&(X>251)&(X<976)&(Y>274)&(Y<442),.5)
-    g=grassmask(a)*(1 if n!='background3.jpg' else soft(1010-X,0,20)); blue=bl((h>180)&(h<250)&(S>.18)&(v>.45)&(Y<(230 if 'ground5' in n else 120)),1.4)
+    g=grassmask(a)*(1 if n!='background3.jpg' else soft(1010-X,0,20)); blue=bl((h>180)&(h<250)&(S>.18)&(v>.45)&(Y<(np.where(X<206,330,230) if 'ground5' in n else 50 if n=='background3.jpg' else 84))&((n!='background3.jpg')|(X>1068)),1.4)
     if grassy: a=grass(a,g,'#6f8a35',150 if n!='background3.jpg' else 150)
     a=grade(a,'#e2c3b4',.72,1.12)
     grad=soft(Y,0,110 if 'ground5' not in n else 230)[...,None]; dusk=C('#6b3f6e')*(1-grad)+C('#e8814a')*grad; a[...,:3]=a[...,:3]*(1-blue[...,None])+(dusk*(.62+.38*lum(o)[...,None]/200)).clip(0,255)*blue[...,None]
