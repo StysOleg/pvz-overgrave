@@ -178,5 +178,5 @@ if __name__=='__main__':
         bad={t for t in c}-set(allowed[L])-{1,20,24,23}-({25} if L==50 else set())
         assert not bad,(L,bad); assert all(len(r)<50 for r in n) and len(n)>0
         if L%5: assert set(bo.LEVELS[L])-{9,24}<=set(c),(L,'missing',set(bo.LEVELS[L])-set(c))
-        if L in(1,3,6,9,12,19,21,29,33,39,41,49,50): print(f'   L{L}: waves {len(o)}->{len(n)}, zombies {hp(o)}->{hp(n)}',dict(sorted(c.items())))
+        if L in(1,2,3,4,5,6,7,8,9,10,12,19,21,29,33,39,41,49,50): print(f'   L{L}: waves {len(o)}->{len(n)}, zombies {hp(o)}->{hp(n)}',dict(sorted(c.items())))
     ok('waves generate on all 50 levels',True)
