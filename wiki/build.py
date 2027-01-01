@@ -5,6 +5,7 @@ H=os.path.dirname(os.path.abspath(__file__)); D=H+'/../docs'
 sys.modules.setdefault('keystone',types.SimpleNamespace(Ks=lambda *a:None,KS_ARCH_X86=0,KS_MODE_32=0))
 sys.path.insert(0,H+'/../code'); import build_overgrave as B
 VER=re.search(r'Version\s*= "([\d.]+)"',open(H+'/../installer/core.go').read()).group(1)
+SITE='https://stysoleg.github.io/pvz-overgrave/'; GOOGLE='lCqEZauy6gie0pHtYcuV-elVWmTLmSf5RrY3rcBJBec'
 REPO='https://github.com/StysOleg/pvz-overgrave'; EXE=REPO+'/raw/main/Overgrave-Setup.exe'
 
 # id: (name, price in the original, recharge in the original in 1/100 s)
@@ -55,11 +56,11 @@ ZONES=[('Двор днём','Газонокосилки есть только з
 NAV=[('index.html','Газон'),('plants.html','Растения'),('zombies.html','Зомби'),('levels.html','Уровни'),('install.html','Установка')]
 def page(f,title,desc,body,js=''):
     nav=''.join(f'<a href="{u}"{" aria-current=page" if u==f else ""}>{t}</a>' for u,t in NAV)
-    t='PvZ: Overgrave, вики мода' if f=='index.html' else title+' | PvZ: Overgrave'
+    t='PvZ: Overgrave — мод на Plants vs. Zombies, вики' if f=='index.html' else title+' | PvZ: Overgrave, мод на Plants vs. Zombies'
     open(f'{D}/{f}','w',encoding='utf-8').write(f'''<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{t}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#2b2040"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta property="og:title" content="{t}"><meta property="og:description" content="{desc}"><link rel="stylesheet" href="style.css"></head>
+<title>{t}</title><meta name="description" content="{desc}"><link rel="canonical" href="{SITE}{"" if f=="index.html" else f}"><meta name="google-site-verification" content="{GOOGLE}" /><meta name="theme-color" content="#2b2040"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:url" content="{SITE}{"" if f=="index.html" else f}"><meta property="og:title" content="{t}"><meta property="og:description" content="{desc}"><link rel="stylesheet" href="style.css"></head>
 <body><a class="skip" href="#main">К содержанию</a>
 <header class="top"><div class="wrap"><a class="logo" href="index.html" lang="en">PvZ: Overgrave</a><nav aria-label="Разделы">{nav}</nav></div></header>
 <main id="main">{body}</main>
@@ -71,7 +72,7 @@ img=lambda s,alt='',c='':f'<img src="img/{s}.png" alt="{alt}" loading="lazy"{f" 
 L=[(1,1,'blood'),(2,2,'hotpea'),(1,3,'pumpkin'),(3,4,'thornnut'),(2,5,'debtnut'),(6,1,'mirror'),(8,1,'balloon'),(5,2,'editor'),(7,2,'football'),(9,2,'flag'),(6,3,'sapper'),(8,3,'gargantuar'),(5,4,'thief'),(7,4,'dancer'),(9,4,'bungee'),(6,5,'cone'),(8,5,'catapult')]
 NM={p[1]:(P[p[0]][0],'plants.html') for p in NEW}|{z[0]:(z[2],'zombies.html') for z in Z if z[0]}
 lawn=''.join(f'<a class="u {"pl" if NM[s][1][0]=="p" else "zo"} {"big" if s in("gargantuar","catapult") else ""}" style="--c:{c};--r:{r}" href="{NM[s][1]}#{s}"><img src="img/{s}.png" alt=""><span>{NM[s][0]}</span></a>' for c,r,s in sorted(L,key=lambda x:(x[1],x[0])))
-page('index.html','',"Вики хардкорного мода для Plants vs. Zombies: новые растения и зомби, 50 уровней, установка.",f'''
+page('index.html','',"Хардкорный мод на Plants vs. Zombies (ПвЗ): новые растения и зомби, 50 переделанных уровней. Вики и бесплатная установка.",f'''
 <section class="hero"><div class="wrap"><h1>Газон зарос. Мёртвые тоже.</h1><p>Overgrave, хардкорный мод для первой Plants vs. Zombies: пять новых растений, девять новых зомби и 50 переделанных уровней. Нажми на любого на газоне, чтобы узнать, что он умеет.</p></div>
 <div class="lawnbox"><div class="lawn" role="group" aria-label="Растения и зомби мода">{lawn}</div></div></section>
 <section class="wrap split"><div><h2>Что поменялось</h2><ul class="plain"><li>На старте 75 солнца, с неба оно падает реже. Собирается само.</li><li>Газонокосилки есть только в первой зоне.</li><li>Паузы между волнами короче примерно на четверть, волны сильнее.</li><li>Растения открываются <a href="plants.html#order">в другом порядке</a>, у многих другая цена.</li><li>У старых зомби тоже появились <a href="zombies.html#old">свои привычки</a>.</li></ul></div>
@@ -84,7 +85,7 @@ ent=''.join(f'''<article class="entry" id="{s}"><div class="pic lawnpic">{img(s,
 <p>{what}</p><p><b>Когда брать.</b> {good}</p><p><b>Осторожно.</b> {bad}</p></div></article>''' for i,s,was,what,good,bad in NEW)
 newid={p[0]:p[1] for p in NEW}
 row=lambda i,w:f'<tr><th scope="row">{f"<a href=#{newid[i]}>{P[i][0]}</a>" if i in newid else P[i][0]}</th><td>{w}</td>{delta(P[i][1],COST(i))}{delta(P[i][2],REF(i),sec)}</tr>'
-page('plants.html','Растения','Новые растения Overgrave, порядок открытия и цены всех растений.',f'''
+page('plants.html','Растения','Новые растения мода Overgrave для Plants vs. Zombies: что делают, сколько стоят и когда открываются. Цены всех растений.',f'''
 <div class="wrap"><h1>Растения</h1><p class="lead">Пять растений получили новую роль. Остальные работают как раньше, но стоят по-другому и открываются в другом порядке.</p></div>
 <div class="wrap entries">{ent}</div>
 <div class="wrap"><h2 id="order">Порядок открытия и цены</h2><p>Если цена или перезарядка изменились, зачёркнуто старое значение. Красное стало хуже для игрока, зелёное лучше.</p>
@@ -103,7 +104,7 @@ def ze(z):
     pic=f'<div class="pic nightpic">{img(s,nm)}{img("editor_mad","Редактор без газеты") if s=="editor" else ""}</div>' if s else ''
     return f'''<article class="entry{" nopic" if not s else ""}" id="{s or "gardener"}">{pic}<div><h3>{nm}</h3>{f'<p class="was">Раньше: {was[0].lower()+was[1:]}</p>' if was else ''}<p>{what}</p><p><b>Как победить.</b> {how}</p><p class="where">Где: <a href="levels.html{f'?z={t}' if LV[t] else ''}">{where(t)}</a></p></div></article>'''
 look=''.join(f'<figure id="{z[0]}">{img(z[0],z[2])}<figcaption>{z[2]}</figcaption></figure>' for z in Z if z[4]=='look')
-page('zombies.html','Зомби','Все новые и изменённые зомби Overgrave и как их победить.',f'''
+page('zombies.html','Зомби','Все новые и изменённые зомби мода Overgrave для Plants vs. Zombies: что умеют и как их победить.',f'''
 <div class="wrap"><h1>Зомби</h1><p class="lead">Девять стали совсем другими, у двенадцати старых новые привычки. Почти к каждому нужен свой подход.</p><nav class="jump" aria-label="На этой странице"><a href="#new">Новые</a><a href="#old">Старые с новыми привычками</a><a href="#look">Только новый вид</a></nav>
 <h2 id="new">Новые</h2></div><div class="wrap entries">{''.join(ze(z) for z in Z if z[4]=='new')}</div>
 <div class="wrap"><h2 id="old">Старые с новыми привычками</h2></div><div class="wrap entries two">{''.join(ze(z) for z in Z if z[4]=='old')}</div>
@@ -119,7 +120,7 @@ def lv(L):
     return f'<tr data-z="{" ".join(map(str,zs))}"><th scope="row">{(L-1)//10+1}-{(L-1)%10+1}</th><td><div class="chips">{c}</div></td><td class="n">{B.WAVES[L]}</td><td>{r}</td></tr>'
 used=sorted({t for z in B.LEVELS.values() for t in z}-BACKUP,key=lambda t:BY[t][2])
 zones=''.join(f'<section class="zone"><h2>{k+1}. {n}</h2><p>{d}</p><div class="scroll"><table class="lv"><thead><tr><th>Уровень</th><th>Кто придёт кроме обычных</th><th class="n">Волны</th><th>Награда</th></tr></thead><tbody>{"".join(lv(L) for L in range(k*10+1,k*10+11))}</tbody></table></div></section>' for k,(n,d) in enumerate(ZONES))
-page('levels.html','Уровни','Все 50 уровней Overgrave: зомби, волны и награды.',f'''
+page('levels.html','Уровни','Все 50 уровней мода Overgrave для Plants vs. Zombies: какие зомби придут, сколько волн и какая награда.',f'''
 <div class="wrap"><h1>Уровни</h1><p class="lead">Пятьдесят уровней, по десять на зону. Каждый пятый остался особым, как в оригинале.</p>
 <p class="filter"><label for="z">Показать уровни, где есть</label> <select id="z"><option value="">любой зомби</option>{''.join(f'<option value="{t}">{BY[t][2]}</option>' for t in used)}</select> <output id="cnt" for="z"></output></p>{zones}</div>''',
 '''const s=document.getElementById("z"),o=document.getElementById("cnt"),R=[...document.querySelectorAll("tbody tr")];
@@ -127,7 +128,7 @@ function f(){const v=s.value;let n=0;R.forEach(r=>{const k=!v||r.dataset.z.split
 const q=new URLSearchParams(location.search).get("z");if(q&&[...s.options].some(x=>x.value===q))s.value=q;s.onchange=f;f()''')
 
 # ---- install
-page('install.html','Установка','Как установить, обновить и удалить Overgrave.',f'''
+page('install.html','Установка','Как установить мод Overgrave на Plants vs. Zombies, обновить и удалить его. Какая версия игры нужна.',f'''
 <div class="wrap narrow"><h1>Установка</h1><p class="lead">Нужна своя Plants vs. Zombies, английская версия 1.0.0.1051. Версия Game of the Year из Steam не подойдёт, <a href="#version">вот подробности</a>. Самой игры в установщике нет.</p>
 <ol class="steps"><li><p><a class="btn" href="{EXE}">Скачать установщик {VER}</a></p></li><li><p>Запусти его. Если он лежит рядом с игрой, он найдёт её сам. Если нет, укажи папку с игрой.</p></li><li><p>Мод встанет в отдельную папку <b lang="en">PvZ Overgrave</b>. Запускай его ярлыком или файлом <b lang="en">PvZ Overgrave.exe</b>.</p></li></ol>
 <h2 id="version">Какая версия игры нужна</h2><p>Самая первая, 2009 года: английская, номер 1.0.0.1051. Мод меняет код игры, поэтому с другими версиями он не работает.</p>
@@ -139,4 +140,5 @@ page('install.html','Установка','Как установить, обно�
 <h2>Установщик не видит игру</h2><p>Проверь, что в папке лежит <b lang="en">PlantsVsZombies.exe</b> и что он не изменён другим модом. Если установщик пишет про другую версию, посмотри, <a href="#version">какая нужна</a>.</p>
 <h2>Обновить мод</h2><p>Закрой игру, запусти новый установщик и укажи папку мода. Сохранения останутся. Недоигранный уровень начни заново, иначе он пойдёт со старыми волнами.</p>
 <h2>Удалить мод</h2><p>Удали папку <b lang="en">PvZ Overgrave</b>. На оригинальной игре это не скажется.</p></div>''')
+open(D+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{SITE}{"" if u=="index.html" else u}</loc></url>\n' for u,_ in NAV)+'</urlset>\n')
 open(D+'/.nojekyll','w').close(); import shutil; shutil.copy(H+'/../installer/icon.svg',D+'/icon.svg'); shutil.copy(H+'/style.css',D+'/style.css'); print('wiki',VER)
