@@ -4,6 +4,7 @@
 *.dat
 *.pak
 *.png
+!/docs/img/*.png
 *.jpg
 *.compiled
 *.zip

@@ -1,59 +1,63 @@
 # PvZ: Overgrave
 
-Хардкорный мод для первой Plants vs. Zombies от **Sunless Team**. Новые способности растений и зомби, свой порядок растений, 50 переделанных уровней и мрачное оформление.
+**English** | [Русский](READMEru.md) | [Wiki (in Russian)](https://stysoleg.github.io/pvz-overgrave/)
 
-## Установка
+A hardcore mod for the original Plants vs. Zombies by **Sunless Team**. Plants and zombies with new abilities, a new unlock order, 50 reworked levels and a grim new look.
 
-1. Скачай [**Overgrave-Setup.exe**](../../raw/main/Overgrave-Setup.exe) (версия 0.6.2, 8 МБ).
-2. Запусти и укажи папку с игрой. Если установщик лежит рядом с игрой, он найдёт её сам.
-3. Мод встанет в отдельную папку `PvZ Overgrave`. Оригинальная игра не меняется, сохранения у мода свои.
+## Install
 
-Нужна своя Plants vs. Zombies, английская версия 1.0.0.1051. Версия Game of the Year из Steam не подойдёт. Самой игры в установщике нет.
+1. Download [**Overgrave-Setup.exe**](../../raw/main/Overgrave-Setup.exe) (version 0.6.2, 8 MB).
+2. Run it and pick your game folder. If the installer sits next to the game, it finds the game by itself. The installer is in Russian.
+3. The mod goes into its own folder, `PvZ Overgrave`. Your original game stays as it was, and the mod keeps separate saves.
 
-Windows может написать «Система Windows защитила ваш компьютер»: у установщика нет платной цифровой подписи. Нажми «Подробнее», потом «Выполнить в любом случае».
+You need your own copy of Plants vs. Zombies, English version 1.0.0.1051. The Game of the Year edition on Steam will not work. The installer does not contain the game.
 
-**Обновление:** запусти новый установщик и укажи папку мода. Сохранения останутся.
+Windows may say "Windows protected your PC", because the installer has no paid digital signature. Click "More info", then "Run anyway".
 
-**Удаление:** удали папку `PvZ Overgrave`.
+**Update:** run the new installer and pick the mod folder. Your saves are kept.
 
-## Что нового
+**Uninstall:** delete the `PvZ Overgrave` folder.
 
-**Растения**
+## What is new
 
-| Растение | Вместо кого | Что делает |
+**Plants**
+
+| Plant | Replaces | What it does |
 |---|---|---|
-| Blood Sunflower | Ноготки | Двойное солнце, но вянет после четырёх урожаев |
-| Debt-nut | Чеснок | Бесплатная стена. Съели — минус 100 солнца |
-| Overheated Pea | Горохострел-двойняшка | Стреляет всё быстрее, потом остывает 10 секунд |
-| Thorn-nut | Высокий орех | Ранит того, кто его кусает |
-| Solar Pumpkin | Тыква | Даёт солнце, пока её едят |
+| Blood Sunflower | Marigold | Double sun, but withers after four harvests |
+| Debt-nut | Garlic | A free wall. If it gets eaten, you lose 100 sun |
+| Overheated Pea | Split Pea | Fires faster and faster, then cools down for 10 seconds |
+| Thorn-nut | Tall-nut | Wounds whoever bites it |
+| Solar Pumpkin | Pumpkin | Pays sun while it is being eaten |
 
-**Зомби**
+**Zombies**
 
-| Зомби | Вместо кого | Что делает |
+| Zombie | Replaces | What it does |
 |---|---|---|
-| Editor | Зомби с газетой | Без газеты получает 900 здоровья, ест впятеро быстрее и не боится холода |
-| Mirror | Зомби с дверью | Отражает горошины обратно |
-| Sapper | Зомби с табакеркой | После смерти поджигается его заряд |
-| Thief | Зомби-шахтёр | Крадёт солнце, пока ест |
-| Commander | Зомби с флагом | Ускоряет всех на своей линии |
-| Танцор | — | Лечит зомби на своей линии |
-| Undertaker | Зомби на катапульте | Кидает черепа в самое дорогое растение на линии |
-| Grave Robber | Тарзанщик | Крадёт растение и ещё 50 солнца |
-| Ice Hearse | Ледовый комбайн | Разбили выстрелами — из него вылезает зомби с конусом |
-| Гаргантюа | — | Бросает беса, потеряв четверть здоровья |
-| На воздушном шаре | — | Летают парами, без шара бегут |
-| На пого-стике | — | Без палки бежит |
+| Editor | Newspaper Zombie | Without the paper he gets 900 health, bites five times harder and ignores cold |
+| Mirror | Screen Door Zombie | Bounces peas back |
+| Sapper | Jack-in-the-Box Zombie | His charge goes off after you shoot him down |
+| Thief | Digger Zombie | Steals sun while eating |
+| Commander | Flag Zombie | Speeds up everyone in his lane |
+| Undertaker | Catapult Zombie | Throws skulls at the most expensive plant in the lane |
+| Grave Robber | Bungee Zombie | Steals a plant and 50 sun |
+| Ice Hearse | Zomboni | Shoot it apart and a Conehead climbs out |
+| Gardener | Peashooter Zombie | Plants he eats come back as zombies |
+| Dancing Zombie | | Heals zombies in his lane |
+| Gargantuar | | Throws the Imp after losing a quarter of his health |
+| Balloon Zombie | | Flies in pairs and runs once the balloon is gone |
+| Pogo Zombie | | Runs once the pogo stick is gone |
 
-Газонокосилки есть только в первой зоне. Солнце собирается само.
+Sun collects itself. Lawn mowers exist only in the first zone.
 
-## Сборка
+## Build
 
-- `code/` — изменения в игре и тексты: `python3 build_overgrave.py <PlantsVsZombies.exe> <LawnStrings.txt> <куда>`. Нужен `keystone-engine`.
-- `code/test_overgrave.py` — проверки. Нужны `unicorn` и папка с игрой в переменной `PVZ_DIR`.
-- `art/` — скрипты, которые перекрашивают картинки из твоей копии игры. Самих картинок в репозитории нет.
-- `installer/` — установщик на Go: `go run ./pack <PlantsVsZombies.exe> <папка сборки> mod.dat`, затем `GOOS=windows GOARCH=amd64 go build -o Overgrave-Setup.exe .`
+- `code/`: game changes and texts. `python3 build_overgrave.py <PlantsVsZombies.exe> <LawnStrings.txt> <output folder>`, needs `keystone-engine`.
+- `code/test_overgrave.py`: checks. Needs `unicorn` and your game folder in the `PVZ_DIR` variable.
+- `art/`: scripts that repaint pictures from your own copy of the game. The repository has no game files, only character previews for the wiki.
+- `installer/`: the installer, written in Go. `go run ./pack <PlantsVsZombies.exe> <release folder> mod.dat`, then `GOOS=windows GOARCH=amd64 go build -o Overgrave-Setup.exe .`
+- `wiki/`: `python3 wiki/build.py` builds the wiki into `docs/`.
 
-## Чей это проект
+## Who owns what
 
-Любительский бесплатный мод. Plants vs. Zombies, её персонажи и графика принадлежат PopCap Games и Electronic Arts, к моду они отношения не имеют.
+This is a free fan mod. Plants vs. Zombies, its characters and art belong to PopCap Games and Electronic Arts, who have nothing to do with this mod.
