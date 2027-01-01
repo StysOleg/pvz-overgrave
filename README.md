@@ -6,11 +6,13 @@ A hardcore mod for the original Plants vs. Zombies by **Sunless Team**. Plants a
 
 ## Install
 
-1. Download [**Overgrave-Setup.exe**](../../raw/main/Overgrave-Setup.exe) (version 0.6.2, 8 MB).
+1. Download [**Overgrave-Setup.exe**](../../raw/main/Overgrave-Setup.exe) (version 0.6.3, 8 MB).
 2. Run it and pick your game folder. If the installer sits next to the game, it finds the game by itself. The installer is in Russian.
 3. The mod goes into its own folder, `PvZ Overgrave`. Your original game stays as it was, and the mod keeps separate saves.
 
 You need your own copy of Plants vs. Zombies, English version 1.0.0.1051. The Game of the Year edition on Steam will not work. The installer does not contain the game.
+
+Version 1.0.0.1051 is the first release from 2009. Online stores now sell only the Game of the Year edition and Replanted, but the first release also came out [on disc](https://www.pcgamingwiki.com/wiki/Plants_vs._Zombies). Look for a second-hand box without "Game of the Year" on the cover, and ask the seller for the version number, because discs differ. To check your copy, right-click `PlantsVsZombies.exe`, then Properties, then Details.
 
 Windows may say "Windows protected your PC", because the installer has no paid digital signature. Click "More info", then "Run anyway".
 

@@ -25,6 +25,12 @@ var (
 
 func w(s string) uintptr { p, _ := syscall.UTF16PtrFromString(s); return uintptr(unsafe.Pointer(p)) }
 
+const helpURL = "https://stysoleg.github.io/pvz-overgrave/install.html#version"
+
+func openHelp() {
+	shell32.NewProc("ShellExecuteW").Call(0, w("open"), w(helpURL), 0, 0, 1)
+}
+
 const title = "PvZ: Overgrave " + Version
 
 func box(text string, flags uintptr) int {
@@ -121,13 +127,18 @@ func main() {
 		}
 		msg := "В этой папке нет PlantsVsZombies.exe. Выбери папку, где лежит сама игра."
 		if errors.Is(err, errVersion) {
-			msg = "Игра найдена, но это другая версия. Моду нужна английская версия 1.0.0.1051 с неизменённым PlantsVsZombies.exe."
+			msg = "Игра найдена, но это другая версия.\n\nМоду нужна английская версия 1.0.0.1051, это самая первая игра 2009 года. Game of the Year из Steam и EA App не подходит. Ещё так бывает, если PlantsVsZombies.exe изменён другим модом."
 		}
 		if quiet {
 			fmt.Println(msg)
 			os.Exit(2)
 		}
-		if box(msg, 0x31) != 1 {
+		switch box(msg+"\n\n«Да»: открыть страницу о нужной версии.\n«Нет»: выбрать другую папку.", 0x33) {
+		case 6:
+			openHelp()
+			return
+		case 7:
+		default:
 			return
 		}
 		src = ""
