@@ -1,5 +1,5 @@
 import zlib,struct,glob
-R=__import__('os').environ['PVZ_DIR']+'/compiled/reanim/'
+R=__import__("os").environ["PVZ_DIR"]+"/compiled/reanim/"
 def load(n):
     b=zlib.decompress(open(f'{R}{n}.reanim.compiled','rb').read()[8:]); p=8
     def i():

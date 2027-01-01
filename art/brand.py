@@ -3,8 +3,8 @@ from fontTools.ttLib import TTFont
 from PIL import Image,ImageDraw,ImageFont
 def ttf(p,o):
     f=TTFont(glob.glob(p,recursive=True)[0]); f.flavor=None; f.save(o)
-ttf('f/**/grenze-gotisch-latin-800-normal.woff2','gg.ttf'); ttf('f/**/rubik-latin-800-normal.woff2','rb.ttf')
-U=__import__('os').environ['PVZ_DIR']+'/images/'; os.makedirs('img',exist_ok=True)
+# gg.ttf = Grenze Gotisch 800, rb.ttf = Rubik 800
+U='all/images/'; os.makedirs('img',exist_ok=True)
 i=Image.open(U+'PopCap_Logo.jpg').convert('RGB'); d=ImageDraw.Draw(i)
 d.text((150,272),'Overgrave',font=ImageFont.truetype('gg.ttf',27),fill='#f1ecd0',anchor='mm'); d.text((150,291),'mod by Sunless Team',font=ImageFont.truetype('rb.ttf',12),fill='#ffd84a',anchor='mm')
 i.save('img/PopCap_Logo.jpg',quality=95)

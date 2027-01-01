@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	Version     = "0.6.3"
+	Version     = "1.0"
 	ModExe      = "PvZ Overgrave.exe"
 	OriginalSHA = "8e8eea73a85d7af311755708f5daf2786650cf3c032188b8315fcf99858c8342"
 )
@@ -71,7 +71,7 @@ func exists(p string) bool { _, e := os.Stat(p); return e == nil }
 func skip(rel string) bool {
 	l := strings.ToLower(filepath.ToSlash(rel))
 	top := strings.SplitN(l, "/", 2)[0]
-	return top == "userdata" || top == "ovgrdata" || top == "source" || l == "crash.txt" || l == "main_backup.pak" || l == "main_2.pak" ||
+	return top == "userdata" || top == "ovgrdata" || top == "source" || l == "crash.txt" || l == strings.ToLower(Marker) || l == "main_backup.pak" || l == "main_2.pak" ||
 		(!strings.Contains(l, "/") && (strings.HasSuffix(l, ".zip") || strings.HasPrefix(l, "overgrave-")))
 }
 
@@ -216,6 +216,34 @@ func apply(data, exe []byte, dst string, step func(string)) error {
 		}
 	}
 	return nil
+}
+
+// count foresees how many files the progress bar will see.
+func count(data, exe []byte, src string, update bool) (n int) {
+	if zr, err := open(data, exe); err == nil {
+		n = len(zr.File)
+	}
+	if !update {
+		filepath.WalkDir(src, func(p string, d os.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if rel, _ := filepath.Rel(src, p); rel != "." && skip(rel) {
+				if d.IsDir() {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if d.Type().IsRegular() {
+				n++
+			}
+			return nil
+		})
+		if exists(filepath.Join(src, "main.pak")) {
+			n += 2400
+		}
+	}
+	return
 }
 
 func writable(dir string) bool {

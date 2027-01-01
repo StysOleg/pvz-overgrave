@@ -10,6 +10,10 @@ def sv(a,n):
     a=a.clip(0,255).astype('uint8')
     Image.fromarray(a[...,:3]).save('wnew/'+n,quality=94,subsampling=0) if n.endswith('jpg') else Image.fromarray(a,'RGBA').save('wnew/'+n)
 def bl(m,r): return np.array(Image.fromarray((np.asarray(m,float)*255).clip(0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(r)))/255.
+def mx(m): return np.array(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(3)))>0
+def pool(m):
+    from scipy import ndimage as nd
+    m=nd.binary_opening(m,np.ones((3,3))); l,_=nd.label(m); m=nd.binary_fill_holes(l==l[360,600]); return bl(nd.binary_dilation(m,np.ones((3,3)),iterations=2),.7)
 def tint(a,m,c,amt,mid,pw=1.0):
     f=(lum(a)/mid)[...,None]**pw; t=C(c)*np.minimum(f,1)+(255-C(c))*np.clip(f-1,0,1)*.5; m=np.asarray(m,float)[...,None]*amt; a[...,:3]=a[...,:3]*(1-m)+t*m; return a
 def noise(s,cell,seed): 
@@ -17,20 +21,20 @@ def noise(s,cell,seed):
 def soft(x,lo,hi): return ((x-lo)/(hi-lo)).clip(0,1)
 def grassmask(a): h,S,v=hsv(a); return bl((h>72)&(h<165)&(S>.38),1.1)
 def grass(a,g,c,mid): 
-    a=tint(a,g,c,.9,mid); n=noise(a.shape[:2],9,11); return tint(a,g*soft(n,.62,.9)*.55,'#3f5a2c',.9,mid)
+    a=tint(a,g,c,.9,mid); n=noise(a.shape[:2],9,11); return tint(a,g*soft(n,.7,.98)*.4,'#465f2c',.8,mid)
 def grade(a,k,sat,gam=1.0): 
     L=lum(a)[...,None]; x=(a[...,:3]*sat+L*(1-sat)).clip(0,255)/255; a[...,:3]=(x**gam)*255*C(k)/255; return a
 # ---- day, yard and roof: a heavy sunset
 def day(n,sky=None,grassy=True):
     a=rd(n); o=a.copy(); h,S,v=hsv(a); H,W=v.shape; Y,X=np.mgrid[0:H,0:W]; hole=np.zeros((H,W))
-    if n=='background3.jpg': hole=bl((lum(a)>251)&(X>251)&(X<976)&(Y>274)&(Y<442),.5)
+    if n=='background3.jpg': hole=pool((lum(a)>249)&(X>250)&(X<976)&(Y>274)&(Y<442))
     g=grassmask(a)*(1 if n!='background3.jpg' else soft(1010-X,0,20)); blue=bl((h>180)&(h<250)&(S>.18)&(v>.45)&(Y<(np.where(X<206,330,230) if 'ground5' in n else 50 if n=='background3.jpg' else 84))&((n!='background3.jpg')|(X>1068)),1.4)
     if grassy: a=grass(a,g,'#6f8a35',150 if n!='background3.jpg' else 150)
     a=grade(a,'#e2c3b4',.72,1.12)
     grad=soft(Y,0,110 if 'ground5' not in n else 230)[...,None]; dusk=C('#6b3f6e')*(1-grad)+C('#e8814a')*grad; a[...,:3]=a[...,:3]*(1-blue[...,None])+(dusk*(.62+.38*lum(o)[...,None]/200)).clip(0,255)*blue[...,None]
     if 'background' in n:
         vg=np.hypot((X-W*.44)/(W*.62),(Y-H*.5)/(H*.72)); a[...,:3]*=(1-.42*soft(vg,.72,1.25))[...,None]
-    a[...,:3]=a[...,:3]*(1-hole[...,None])+o[...,:3]*hole[...,None]; return a
+    a[...,:3]=a[...,:3]*(1-hole[...,None])+C('#86c4b8')*hole[...,None]; return a
 for n in('background1.jpg','background3.jpg','sod1row.jpg','sod3row.jpg'): sv(day(n),n)
 a=day('background1unsodded.jpg'); sv(a,'background1unsodded.jpg')
 a=day('background5.jpg'); h,S,v=hsv(rd('background5.jpg')); H,W=v.shape; Y,X=np.mgrid[0:H,0:W]; tile=bl(((h<32)|(h>345))&(S>.45)&(Y>60)&(X>195),1.2)
@@ -38,11 +42,11 @@ a=tint(a,tile,'#8d4a3c',.72,120); a=tint(a,tile*soft(noise(v.shape,26,4),.6,.85)
 # ---- night and fog: green moonlight, warm windows
 for n in('background2.jpg','background4.jpg','background6boss.jpg'):
     a=rd(n); o=a.copy(); h,S,v=hsv(a); H,W=v.shape; Y,X=np.mgrid[0:H,0:W]; g=grassmask(a)*(1 if n!='background4.jpg' else soft(1010-X,0,20)); warm=bl(((h>20)&(h<70)&(v>.5)&(X<200)),1.5); hole=np.zeros((H,W))
-    if n=='background4.jpg': hole=bl((abs(o[...,0]-115)<14)&(abs(o[...,2]-240)<22)&(X>251)&(X<976)&(Y>274)&(Y<442),.5)
+    if n=='background4.jpg': hole=pool((abs(o[...,0]-115)<9)&(abs(o[...,2]-240)<12)&(X>250)&(X<976)&(Y>274)&(Y<442))
     a=grade(a,'#a9d6c6',.55,.98); a=tint(a,g,'#35604a',.75,70)
-    if 'boss' in n: a=tint(a,bl((X>230)&(Y>95)&(h>250)&(h<345),1.3),'#6a3f5e',.6,70); a=tint(a,bl((X>230)&(Y>95),1)*soft(noise(v.shape,26,4),.62,.85),'#3f6b45',.5,75)
+    if 'boss' in n: a=tint(a,bl((X>230)&(Y>95)&(h>250)&(h<345),1.3),'#6a3f5e',.6,70); a=tint(a,bl((X>230)&(Y>95)&(h>255)&(h<345),1)*soft(noise(v.shape,26,4),.62,.85)*(Y<545-.00045*(X-700)**2+30*0),'#3f6b45',.5,75)
     a[...,:3]=a[...,:3]*(1-warm[...,None])+(o[...,:3]*[1.08,.98,.72]).clip(0,255)*warm[...,None]; a[...,:3]+=bl(warm,26)[...,None]*C('#ffb040')*.22
-    a[...,:3]=a[...,:3]*(1-hole[...,None])+o[...,:3]*hole[...,None]; sv(a,n)
+    a[...,:3]=a[...,:3]*(1-hole[...,None])+C('#28566c')*hole[...,None]; sv(a,n)
 for n,c,mid in(('pool.jpg','#3d8a78',150),('pool_base.jpg','#3c7f74',150),('pool_shading.jpg',None,0),('pool_night.jpg','#245a55',90),('pool_base_night.jpg','#21504f',90)):
     a=rd(n); sv(tint(a,np.ones(a.shape[:2]),c,.72,np.median(lum(a))) if c else a,n)
 # ---- interface: mossy stone instead of wood

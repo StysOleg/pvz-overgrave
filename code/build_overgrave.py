@@ -102,10 +102,13 @@ def build(src):
       mov eax,[ebp+0x28]; cmp eax,16; je hold; cmp eax,15; jne die
       mov dword ptr [ebp+0x68],0
       hold: mov dword ptr [ebp+0xc8],1; jmp 0x5317a9
-      hearse: cmp byte ptr [ebp+0xbc],0; jne die; cmp byte ptr [ebp+0xb8],0; jne die; cmp byte ptr [ebp+0xec],0; jne die
+      hearse: cmp byte ptr [ebp+0xbc],0; jne die; cmp byte ptr [ebp+0xb8],0; jne die
       pushad; mov byte ptr [ebp+0xbc],1; mov eax,[ebp+4]; push dword ptr [ebp+0x1c]; push 2; call 0x40ddc0
       test eax,eax; je hx; mov ecx,[ebp+8]; add ecx,50; mov [eax+8],ecx; fild dword ptr [eax+8]; fstp dword ptr [eax+0x2c]; hx: popad
       die: mov ecx,[esp+0x24]; push ecx; mov eax,ebp; jmp 0x531793''')
+    # in play he loses his head first and then fades away, so the fuse has to start there too
+    hook(0x529aa1,bytes.fromhex('80bbba00000000'),'''cmp byte ptr [ebx+0xba],0; je x; cmp dword ptr [ebx+0x24],15; jne go; mov eax,[ebx+0x28]; cmp eax,16; je x; cmp eax,15; jne go
+      mov dword ptr [ebx+0x68],0; x: jmp 0x529edc; go: jmp 0x529aae''')
     # armor: bucket 1500, newspaper 300
     w(0x522925+6,struct.pack('<i',1500),struct.pack('<i',1100)); w(0x523377+6,struct.pack('<i',300),struct.pack('<i',150))
     # Editor (newspaper): rage gives 900 hp and freedom from chill
@@ -175,6 +178,37 @@ def build(src):
     # sun collects itself a second after it appears, through the same routine as a click
     hook(0x43158f,bytes.fromhex('750853e829f5ffff'),'''jne got; mov eax,[ebx+0x58]; cmp eax,4; jl fall; cmp eax,6; jg fall; cmp dword ptr [ebx+0x4c],100; jl fall
       mov ecx,ebx; call 0x432060; jmp 0x4315a0; fall: push ebx; call 0x430ac0; jmp 0x4315a0; got: jmp 0x431599''')
+    # ---------- plants: the promised small changes
+    w(0x45e34e,struct.pack('<i',1000),struct.pack('<i',1500))                     # potato mine arms in 10 s
+    for va in (0x45e3f1,0x45e420): w(va,struct.pack('<i',8000),struct.pack('<i',12000))  # sun-shroom grows up sooner
+    for va in (0x46163a,0x462297): w(va,struct.pack('<i',1100),struct.pack('<i',1500))   # magnet-shroom digests faster
+    w(0x5309c7,struct.pack('<i',700),struct.pack('<i',1000)); w(0x5309ce,struct.pack('<i',2600),struct.pack('<i',2000))  # snow pea / ice-shroom slow
+    w(0x45f1e1,struct.pack('<i',6),struct.pack('<i',4))                           # butter: 1 in 6
+    w(0x466887,struct.pack('<i',24000),struct.pack('<i',18000))                   # doom crater stays for 4 minutes
+    for t,(v,o) in {2:(50,40),8:(30,20)}.items(): w(0x69f1c8+12*t,struct.pack('<i',v),struct.pack('<i',o))   # cabbage, spikes
+    for t,(v,o) in {29:(120,150),39:(340,300),44:(340,300)}.items(): w(0x69f2b0+36*t+28,struct.pack('<i',v),struct.pack('<i',o))
+    hook(0x45e736,bytes.fromhex('8b1383baf807000027'),"""mov edx,[ebx+0x24]; cmp edx,1; je weak; cmp edx,42; jne o; weak: mov dword ptr [ebx+0x40],200
+      o: mov edx,[ebx]; cmp dword ptr [edx+0x7f8],0x27; jmp 0x45e73f""")
+    # Gravedigger puts his ladder up twice as fast
+    F=data(struct.pack('<f',48.0)); w(0x52a9a1,struct.pack('<I',F),bytes.fromhex('38966700'))
+    # ---------- Zomboss 2.0
+    w(0x523624,struct.pack('<i',50000),struct.pack('<i',40000))
+    w(0x534dc4,struct.pack('<i',1500),struct.pack('<i',3500)); w(0x534dd7,struct.pack('<i',4),struct.pack('<i',2)); w(0x534de5,struct.pack('<i',5),struct.pack('<i',4))
+    w(0x69de1c,struct.pack('<12i',4,5,7,6,15,21,12,22,26,18,1,23),struct.pack('<12i',2,4,7,3,15,21,12,22,18,5,6,23))
+    # each lost third: burns the dearest plant, calls guards
+    hook(0x536277,bytes.fromhex('89872c01000083f8018bc7'),"""mov [edi+0x12c],eax; pushad; mov esi,[edi+4]; mov ebx,eax; xor ebp,ebp; mov ecx,[esi+0xac]; mov edx,[esi+0xb0]; push -1
+      lp: dec edx; js fin; cmp word ptr [ecx+0x14a],0; je nx; cmp byte ptr [ecx+0x141],0; jne nx; cmp byte ptr [ecx+0x142],0; jne nx
+      cmp dword ptr [ecx+0x134],0; jne nx; imul eax,[ecx+0x24],36; mov eax,[eax+0x69f2c0]; cmp eax,[esp]; jle nx; mov [esp],eax; mov ebp,ecx
+      nx: add ecx,0x14c; jmp lp
+      fin: pop eax; test ebp,ebp; je g; push ebp; call 0x4679b0
+      g: mov edi,5; cmp ebx,2; jne g2; mov edi,23
+      g2: push edi; mov eax,esi; call 0x40dc50; push eax; push edi; mov eax,esi; call 0x40ddc0
+      push 1; mov eax,esi; call 0x40dc50; push eax; push 1; mov eax,esi; call 0x40ddc0
+      popad; cmp eax,1; mov eax,edi; jmp 0x536282""")
+    # and his clocks run faster: x1.5 after the first third, x2 after the second
+    tick=' '.join(f'n{k}: cmp dword ptr [edi+{o:#x}],1; jle n{k+1}; dec dword ptr [edi+{o:#x}];' for k,o in enumerate((0x114,0x134,0x138,0x13c)))
+    hook(0x5361ae,bytes.fromhex('8b8714010000'),f"""mov ecx,[edi+0x12c]; test ecx,ecx; jle n4; cmp ecx,2; jge n0; test byte ptr [edi+0x60],1; jne n4
+      {tick} n4: mov eax,[edi+0x114]; jmp 0x5361b4""")
     # Blood sunflower: two suns each time, loses 75 of 300 hp
     hook(0x45faf5,bytes.fromhex('83f8267528'),'''cmp eax,0x26; jne 0x45fb22
       push 2; push 4; push dword ptr [edi+0xc]; push dword ptr [edi+8]; mov ecx,[edi+4]; call 0x40cb10
@@ -193,7 +227,9 @@ TEXT={'INTRO_PRESENTS':'Game by PopCap. Mod by Sunless Team','NEWSPAPER_ZOMBIE':
  'MARIGOLD':'Blood Sunflower','MARIGOLD_TOOLTIP':'Double sun, but withers after four harvests',
  'SPLIT_PEA':'Overheated Pea','SPLIT_PEA_TOOLTIP':'Fires faster and faster, then has to cool down',
  'GARLIC':'Debt-nut','GARLIC_TOOLTIP':'Free wall. If it gets eaten, you lose 100 sun'}
-DESC={'BUNGEE_ZOMBIE_DESCRIPTION':'Steals a plant and 50 sun in one visit.','CATAPULT_ZOMBIE_DESCRIPTION':'Throws skulls at the most expensive plant in the lane.',
+DESC={'BOSS_DESCRIPTION':'Calls zombies from every zone. Each time he loses a third of his health he burns your most expensive plant, calls guards and speeds up.',
+ 'LADDER_ZOMBIE_DESCRIPTION':'Puts his bone ladder up twice as fast.',
+ 'BUNGEE_ZOMBIE_DESCRIPTION':'Steals a plant and 50 sun in one visit.','CATAPULT_ZOMBIE_DESCRIPTION':'Throws skulls at the most expensive plant in the lane.',
  'ZOMBONI_DESCRIPTION':'Leaves ice behind. Wreck it and the passenger gets out. Burn it or puncture it instead.',
  'GARGANTUAR_DESCRIPTION':'Throws his imp much sooner: a quarter of his health is enough.',
  'POGO_ZOMBIE_DESCRIPTION':'Take away his pogo stick and he starts to run.','BALLOON_ZOMBIE_DESCRIPTION':'Never flies alone. Runs once his balloon is gone.',

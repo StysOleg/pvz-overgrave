@@ -6,8 +6,8 @@ A hardcore mod for the original Plants vs. Zombies by **Sunless Team**. Plants a
 
 ## Install
 
-1. Download [**Overgrave-Setup.exe**](../../raw/main/Overgrave-Setup.exe) (version 0.6.3, 8 MB).
-2. Run it and pick your game folder. If the installer sits next to the game, it finds the game by itself. The installer is in Russian.
+1. Download [**Overgrave-Setup.exe**](../../raw/main/Overgrave-Setup.exe) (version 1.0, 14 MB).
+2. Run it. The installer looks for the game next to itself and in the usual folders. If it finds nothing, choose the folder with "Browse...". It speaks English and Russian.
 3. The mod goes into its own folder, `PvZ Overgrave`. Your original game stays as it was, and the mod keeps separate saves.
 
 You need your own copy of Plants vs. Zombies, English version 1.0.0.1051. The Game of the Year edition on Steam will not work. The installer does not contain the game.
@@ -18,7 +18,7 @@ Windows may say "Windows protected your PC", because the installer has no paid d
 
 **Update:** run the new installer and pick the mod folder. Your saves are kept.
 
-**Uninstall:** delete the `PvZ Overgrave` folder.
+**Uninstall:** the "Remove the mod" button in the installer moves it to the Recycle Bin. Deleting the `PvZ Overgrave` folder works too.
 
 ## What is new
 
@@ -38,7 +38,7 @@ Windows may say "Windows protected your PC", because the installer has no paid d
 |---|---|---|
 | Editor | Newspaper Zombie | Without the paper he gets 900 health, bites five times harder and ignores cold |
 | Mirror | Screen Door Zombie | Bounces peas back |
-| Sapper | Jack-in-the-Box Zombie | His charge goes off after you shoot him down |
+| Sapper | Jack-in-the-Box Zombie | Once he is badly hurt he lights his charge and nothing stops it |
 | Thief | Digger Zombie | Steals sun while eating |
 | Commander | Flag Zombie | Speeds up everyone in his lane |
 | Undertaker | Catapult Zombie | Throws skulls at the most expensive plant in the lane |
@@ -49,6 +49,8 @@ Windows may say "Windows protected your PC", because the installer has no paid d
 | Gargantuar | | Throws the Imp after losing a quarter of his health |
 | Balloon Zombie | | Flies in pairs and runs once the balloon is gone |
 | Pogo Zombie | | Runs once the pogo stick is gone |
+
+**Dr. Zomboss** pilots a robot made of bone and calls zombies from every zone. Each time he loses a third of his health he burns your most expensive plant, calls guards and speeds up.
 
 Sun collects itself. Lawn mowers exist only in the first zone.
 

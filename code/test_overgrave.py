@@ -72,6 +72,10 @@ m=M(); m.p(Z+0x24,15); m.p(Z+0xba,1); m.p(Z+0x28,15); m.p(Z+0x68,999)
 m.run(0x531783,0x5317a9,ebp=Z); ok('sapper fuse starts, stays alive',m.gi(Z+0xc8)==1 and m.gi(Z+0x68)==0)
 m.p(Z+0xc8,-50); m.p(Z+0x28,16); m.run(0x531783,0x5317a9,ebp=Z); ok('sapper cannot be stopped while fused',m.gi(Z+0xc8)==1)
 m.p(Z+0xc8,0); m.p(Z+0x24,0); m.run(0x531783,0x53179d,ebp=Z); ok('normal zombie still dies',m.gi(Z+0xc8)==0)
+def head(t,ph,h=1):
+    m=M(); m.p(Z+0x24,t); m.p(Z+0x28,ph); m.p(Z+0xba,h); m.p(Z+0x68,700); stop=0x529aae if (t!=15 or ph not in(15,16)) and h else 0x529edc
+    m.run(0x529aa1,stop,ebx=Z); return m.gi(Z+0x68)
+ok('sapper keeps his head and lights the fuse, others lose theirs',(head(15,15),head(15,16),head(0,0),head(15,0),head(15,15,0))==(0,700,700,700,700))
 # thief
 def bite(t,sun,hp=300,pt=0,ph=0,n=None):
     m=M(); m.p(Z+0x24,t); m.p(Z+0x28,ph); m.p(PT+0x24,pt); m.p(Z+0xc8,270); m.p(Z+4,BD); m.p(BD+0x5560,sun); m.p(PT+0x40,hp)
@@ -111,7 +115,7 @@ ok('dancer heals his lane, +10 in 80 ticks',m.gi(Z+0xc8)==110)
 ok('pogo and balloon run once on foot',[own(18,0,500,0),own(18,0,500,20),own(18,0,500,28),own(16,0,270,0x4b),own(16,0,270,0x49)]==[.8,.5,.5,.8,.5])
 # ice hearse
 def hearse(hyp=0,obj=0,full=0):
-    m=M(); m.stubs={0x40ddc0:(8,lambda s,a:0 if full else Z2)}; m.p(Z+4,BD); m.p(Z+0x24,12); m.p(Z+0x1c,2); m.p(Z+8,400); m.p(Z+0xc8,-5); m.p(Z+0xb8,hyp); m.p(Z+0xbc,obj)
+    m=M(); m.stubs={0x40ddc0:(8,lambda s,a:0 if full else Z2)}; m.p(Z+4,BD); m.p(Z+0x24,12); m.p(Z+0x1c,2); m.p(Z+8,400); m.p(Z+0xc8,-5); m.p(Z+0xb8,hyp); m.p(Z+0xbc,obj); m.p(Z+0xec,1)  # the game marks it dead just before
     m.run(0x531783,0x53179d,ebp=Z); n=[c[1] for c in m.calls]; m.run(0x531783,0x53179d,ebp=Z); return n,len(m.calls),m.gf(Z2+0x2c),m.u.reg_read(R['esp'])-0x30080000
 ok('hearse lets one conehead out, once',hearse()==([[2,2]],0,450.0,-4)); ok('charmed hearse is empty, full board is safe',hearse(1)[0]==[] and hearse(0,0,1)[1]==0)
 # gargantuar
